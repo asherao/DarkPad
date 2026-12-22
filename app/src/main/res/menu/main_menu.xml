@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/action_undo"
+        android:title="Undo"
+        app:showAsAction="always" />
+
+    <item
+        android:id="@+id/action_redo"
+        android:title="Redo"
+        app:showAsAction="always" />
+
+    <item
+        android:id="@+id/action_view_mode"
+        android:title="Mode"
+        app:showAsAction="always" />
+
+    <item
+        android:id="@+id/action_save"
+        android:title="Save"
+        app:showAsAction="ifRoom" />
+
+    <item
+        android:id="@+id/action_new"
+        android:title="New File"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_open"
+        android:title="Open File"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_recent"
+        android:title="Recent Files"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_save_as"
+        android:title="Save As..."
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_find"
+        android:title="Find &amp; Replace"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_file_type"
+        android:title="File Type Override"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_share"
+        android:title="Share Text"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_settings"
+        android:title="Settings &amp; Theme"
+        app:showAsAction="never" />
+</menu>
