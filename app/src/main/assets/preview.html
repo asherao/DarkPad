@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  :root {
+    --bg: #000000;
+    --fg: #E6EDF3;
+    --muted: #8B949E;
+    --border: #30363D;
+    --code-bg: #161B22;
+    --accent: #58A6FF;
+    --table-alt: #0D1117;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 16px;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    word-wrap: break-word;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    margin-top: 1.2em;
+    margin-bottom: 0.5em;
+    line-height: 1.25;
+  }
+  h1 { font-size: 1.75em; border-bottom: 1px solid var(--border); padding-bottom: 0.3em; }
+  h2 { font-size: 1.4em; border-bottom: 1px solid var(--border); padding-bottom: 0.25em; }
+  h3 { font-size: 1.2em; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: var(--code-bg);
+    padding: 2px 5px;
+    border-radius: 4px;
+    font-size: 0.9em;
+  }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px;
+    overflow-x: auto;
+  }
+  pre code {
+    background: transparent;
+    padding: 0;
+    font-size: 0.88em;
+    line-height: 1.45;
+  }
+  blockquote {
+    margin: 0.8em 0;
+    padding: 0.2em 1em;
+    border-left: 4px solid var(--accent);
+    color: var(--muted);
+  }
+  hr {
+    border: 0;
+    border-top: 1px solid var(--border);
+    margin: 1.4em 0;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 1em 0;
+    display: block;
+    overflow-x: auto;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 7px 12px;
+    text-align: left;
+  }
+  th { background: var(--code-bg); font-weight: 600; }
+  tr:nth-child(even) td { background: var(--table-alt); }
+  ul, ol { padding-left: 1.5em; }
+  li.task { list-style: none; margin-left: -1.2em; }
+  input[type="checkbox"] { margin-right: 6px; accent-color: var(--accent); }
+  img { max-width: 100%; border-radius: 6px; }
+  .error-banner {
+    background: rgba(248, 81, 73, 0.15);
+    border: 1px solid #F85149;
+    color: #F85149;
+    padding: 10px 12px;
+    border-radius: 6px;
+    margin-bottom: 12px;
+    font-family: monospace;
+    font-size: 13px;
+  }
+  .j-key { color: #79C0FF; }
+  .j-str { color: #A5D6FF; }
+  .j-num { color: #FFA657; }
+  .j-bool { color: #FF7B72; }
+  body.light .j-key { color: #0550AE; }
+  body.light .j-str { color: #0A3069; }
+  body.light .j-num { color: #953800; }
+  body.light .j-bool { color: #CF222E; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+function esc(s) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+function setTheme(theme) {
+  const r = document.documentElement.style;
+  document.body.className = theme === 'light' ? 'light' : '';
+  if (theme === 'oled') {
+    r.setProperty('--bg', '#000000');
+    r.setProperty('--fg', '#E6EDF3');
+    r.setProperty('--muted', '#8B949E');
+    r.setProperty('--border', '#262A30');
+    r.setProperty('--code-bg', '#0E1116');
+    r.setProperty('--accent', '#58A6FF');
+    r.setProperty('--table-alt', '#080A0D');
+  } else if (theme === 'dark') {
+    r.setProperty('--bg', '#121212');
+    r.setProperty('--fg', '#E4E4E7');
+    r.setProperty('--muted', '#A1A1AA');
+    r.setProperty('--border', '#2E2E32');
+    r.setProperty('--code-bg', '#1E1E22');
+    r.setProperty('--accent', '#60A5FA');
+    r.setProperty('--table-alt', '#18181B');
+  } else {
+    r.setProperty('--bg', '#FFFFFF');
+    r.setProperty('--fg', '#1F2328');
+    r.setProperty('--muted', '#57606A');
+    r.setProperty('--border', '#D0D7DE');
+    r.setProperty('--code-bg', '#F6F8FA');
+    r.setProperty('--accent', '#2563EB');
+    r.setProperty('--table-alt', '#F9FAFB');
+  }
+}
+
+function inlineMd(text) {
+  const codes = [];
+  text = text.replace(/`([^`]+)`/g, (_, c) => {
+    codes.push('<code>' + esc(c) + '</code>');
+    return '\x00C' + (codes.length - 1) + '\x00';
+  });
+  text = esc(text);
+  text = text.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, alt, url) => {
+    if (/^(https?:|data:image\/)/i.test(url)) return '<img alt="' + alt + '" src="' + url + '">';
+    return '[' + alt + ']';
+  });
+  text = text.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, url) => {
+    if (/^(https?:|mailto:|#)/i.test(url)) return '<a href="' + url + '">' + label + '</a>';
+    return label;
+  });
+  text = text.replace(/\*\*\*([^*]+)\*\*\*/g, '<strong><em>$1</em></strong>');
+  text = text.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  text = text.replace(/__([^_]+)__/g, '<strong>$1</strong>');
+  text = text.replace(/(^|[^\*])\*([^\*]+)\*/g, '$1<em>$2</em>');
+  text = text.replace(/(^|[^_])_([^_]+)_/g, '$1<em>$2</em>');
+  text = text.replace(/~~([^~]+)~~/g, '<del>$1</del>');
+  text = text.replace(/\x00C(\d+)\x00/g, (_, i) => codes[+i]);
+  return text;
+}
+
+function parseMarkdown(md) {
+  md = md.replace(/\r\n?/g, '\n');
+  const blocks = [];
+  md = md.replace(/```([\w-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
+    blocks.push('<pre><code>' + esc(code.replace(/\n$/, '')) + '</code></pre>');
+    return '\n\x00B' + (blocks.length - 1) + '\x00\n';
+  });
+
+  const lines = md.split('\n');
+  let out = [];
+  let i = 0;
+
+  while (i < lines.length) {
+    const line = lines[i];
+
+    const bMatch = line.match(/^\x00B(\d+)\x00$/);
+    if (bMatch) { out.push(blocks[+bMatch[1]]); i++; continue; }
+
+    if (/^\s*$/.test(line)) { i++; continue; }
+
+    if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(line)) {
+      out.push('<hr>'); i++; continue;
+    }
+
+    const hMatch = line.match(/^(#{1,6})\s+(.*)$/);
+    if (hMatch) {
+      const lvl = hMatch[1].length;
+      out.push('<h' + lvl + '>' + inlineMd(hMatch[2].replace(/\s+#+\s*$/, '')) + '</h' + lvl + '>');
+      i++; continue;
+    }
+
+    // Table detection
+    if (line.includes('|') && i + 1 < lines.length && /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?\s*$/.test(lines[i + 1])) {
+      const splitRow = r => r.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+      const headers = splitRow(line);
+      const aligns = splitRow(lines[i + 1]).map(a => {
+        if (a.startsWith(':') && a.endsWith(':')) return 'center';
+        if (a.endsWith(':')) return 'right';
+        return 'left';
+      });
+      let tbl = '<table><thead><tr>' + headers.map((h, idx) =>
+        '<th style="text-align:' + (aligns[idx] || 'left') + '">' + inlineMd(h) + '</th>').join('') + '</tr></thead><tbody>';
+      i += 2;
+      while (i < lines.length && lines[i].includes('|') && !/^\s*$/.test(lines[i])) {
+        const cols = splitRow(lines[i]);
+        tbl += '<tr>' + headers.map((_, idx) =>
+          '<td style="text-align:' + (aligns[idx] || 'left') + '">' + inlineMd(cols[idx] || '') + '</td>').join('') + '</tr>';
+        i++;
+      }
+      tbl += '</tbody></table>';
+      out.push(tbl);
+      continue;
+    }
+
+    // Blockquote
+    if (/^\s*>/.test(line)) {
+      let q = [];
+      while (i < lines.length && /^\s*>/.test(lines[i])) {
+        q.push(lines[i].replace(/^\s*>\s?/, ''));
+        i++;
+      }
+      out.push('<blockquote>' + parseMarkdown(q.join('\n')) + '</blockquote>');
+      continue;
+    }
+
+    // Lists (ul / ol / task)
+    if (/^\s*([-*+]|\d+\.)\s+/.test(line)) {
+      const isOrd = /^\s*\d+\./.test(line);
+      const tag = isOrd ? 'ol' : 'ul';
+      let items = [];
+      while (i < lines.length && /^\s*([-*+]|\d+\.)\s+/.test(lines[i])) {
+        let itemText = lines[i].replace(/^\s*([-*+]|\d+\.)\s+/, '');
+        const task = itemText.match(/^\[( |x|X)\]\s+(.*)$/);
+        if (task) {
+          const checked = task[1].toLowerCase() === 'x' ? 'checked' : '';
+          items.push('<li class="task"><input type="checkbox" disabled ' + checked + '>' + inlineMd(task[2]) + '</li>');
+        } else {
+          items.push('<li>' + inlineMd(itemText) + '</li>');
+        }
+        i++;
+      }
+      out.push('<' + tag + '>' + items.join('') + '</' + tag + '>');
+      continue;
+    }
+
+    // Paragraph
+    let p = [];
+    while (i < lines.length && !/^\s*$/.test(lines[i]) &&
+           !/^(#{1,6})\s+/.test(lines[i]) && !/^\s*>/.test(lines[i]) &&
+           !/^\s*([-*+]|\d+\.)\s+/.test(lines[i]) && !/^\x00B\d+\x00$/.test(lines[i])) {
+      p.push(inlineMd(lines[i]));
+      i++;
+    }
+    out.push('<p>' + p.join('<br>') + '</p>');
+  }
+  return out.join('\n');
+}
+
+function parseCsv(text) {
+  const rows = [];
+  let row = [], val = '', inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i], next = text[i + 1];
+    if (inQuotes) {
+      if (c === '"' && next === '"') { val += '"'; i++; }
+      else if (c === '"') { inQuotes = false; }
+      else { val += c; }
+    } else {
+      if (c === '"') { inQuotes = true; }
+      else if (c === ',') { row.push(val); val = ''; }
+      else if (c === '\r' && next === '\n') { row.push(val); rows.push(row); row = []; val = ''; i++; }
+      else if (c === '\n' || c === '\r') { row.push(val); rows.push(row); row = []; val = ''; }
+      else { val += c; }
+    }
+  }
+  if (val.length > 0 || row.length > 0) { row.push(val); rows.push(row); }
+  if (!rows.length) return '<p>Empty CSV</p>';
+  let html = '<table><thead><tr>' + rows[0].map(h => '<th>' + esc(h) + '</th>').join('') + '</tr></thead><tbody>';
+  for (let r = 1; r < rows.length; r++) {
+    html += '<tr>' + rows[0].map((_, c) => '<td>' + esc(rows[r][c] || '') + '</td>').join('') + '</tr>';
+  }
+  return html + '</tbody></table>';
+}
+
+function highlightJson(text) {
+  try {
+    const pretty = JSON.stringify(JSON.parse(text), null, 2);
+    const colored = esc(pretty).replace(
+      /(&quot;(?:\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\&])*&quot;(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
+      match => {
+        if (match.startsWith('&quot;')) {
+          return match.endsWith(':') ? '<span class="j-key">' + match + '</span>' : '<span class="j-str">' + match + '</span>';
+        }
+        if (/true|false|null/.test(match)) return '<span class="j-bool">' + match + '</span>';
+        return '<span class="j-num">' + match + '</span>';
+      }
+    );
+    return '<pre><code>' + colored + '</code></pre>';
+  } catch (e) {
+    return '<div class="error-banner">Invalid JSON: ' + esc(e.message) + '</div><pre><code>' + esc(text) + '</code></pre>';
+  }
+}
+
+window.renderContent = function(text, mode, theme) {
+  setTheme(theme);
+  const el = document.getElementById('app');
+  if (mode === 'MARKDOWN') {
+    el.innerHTML = parseMarkdown(text);
+  } else if (mode === 'JSON') {
+    el.innerHTML = highlightJson(text);
+  } else if (mode === 'CSV') {
+    el.innerHTML = parseCsv(text);
+  } else {
+    el.innerHTML = '<pre style="white-space:pre-wrap"><code>' + esc(text) + '</code></pre>';
+  }
+};
+</script>
+</body>
+</html>
