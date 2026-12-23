@@ -78,6 +78,7 @@ class MainActivity : AppCompatActivity() {
 
     private var webPreviewLoaded = false
     private var pendingPreviewRender = false
+    private var htmlJsHintShown = false
     private var matchIndices = listOf<Int>()
     private var currentMatchIdx = -1
 
@@ -321,6 +322,15 @@ class MainActivity : AppCompatActivity() {
             previewWebView.settings.javaScriptEnabled = allowHtmlJs
             previewWebView.settings.domStorageEnabled = allowHtmlJs
             previewWebView.loadDataWithBaseURL(null, content, "text/html", "UTF-8", null)
+
+            if (!allowHtmlJs && !htmlJsHintShown && content.contains("<script", ignoreCase = true)) {
+                htmlJsHintShown = true
+                Toast.makeText(
+                    this,
+                    "JavaScript is off — enable \"Allow JavaScript in HTML Viewer\" in Settings to run scripts",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
         } else {
             previewWebView.settings.javaScriptEnabled = true
             previewWebView.settings.domStorageEnabled = false
@@ -423,6 +433,7 @@ class MainActivity : AppCompatActivity() {
         currentUri = null
         currentFileName = null
         docTypeOverride = null
+        htmlJsHintShown = false
         undoManager.isApplying = true
         editor.setText("")
         undoManager.isApplying = false
@@ -450,6 +461,7 @@ class MainActivity : AppCompatActivity() {
             currentUri = uri
             currentFileName = name
             docTypeOverride = null
+            htmlJsHintShown = false
 
             undoManager.isApplying = true
             editor.setText(text)
@@ -507,6 +519,7 @@ class MainActivity : AppCompatActivity() {
             Intent.ACTION_VIEW, Intent.ACTION_EDIT -> intent.data?.let { loadFromUri(it) }
             Intent.ACTION_SEND -> {
                 intent.getStringExtra(Intent.EXTRA_TEXT)?.let { shared ->
+                    htmlJsHintShown = false
                     undoManager.isApplying = true
                     editor.setText(shared)
                     undoManager.isApplying = false
@@ -711,6 +724,7 @@ class MainActivity : AppCompatActivity() {
                 monospace = cbMono.isChecked
                 syntaxHighlight = cbSyntax.isChecked
                 allowHtmlJs = cbHtmlJs.isChecked
+                if (allowHtmlJs) htmlJsHintShown = false
                 fontSizeSp = (sizeBar.progress + 10).toFloat()
 
                 savePreferences()
